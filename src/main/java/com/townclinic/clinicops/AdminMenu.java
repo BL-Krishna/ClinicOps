@@ -20,7 +20,7 @@ public class AdminMenu {
                     registerDoctors();
                     break;
                 case 2:
-                    System.out.println("[Placeholder] Future logic: Bulk Data Entry from .csv will be implemented here.");
+                    importDoctorsFromCSV();
                     break;
                 case 3:
                     System.out.println("[Placeholder] Future logic: View Audit Logs will be implemented here.");
@@ -86,6 +86,23 @@ public class AdminMenu {
         }
         for (Doctor doc : doctorList) {
             System.out.println(doc);
+        }
+    }
+
+    /**
+     * Imports doctor records from a CSV file.
+     */
+    private static void importDoctorsFromCSV() {
+        String filePath = ScannerHelper.readString("Enter CSV file path: ");
+        try {
+            java.util.List<Doctor> imported = FileHandler.readDoctorsFromCSV(filePath, idCounter);
+            doctorList.addAll(imported);
+            idCounter += imported.size();
+            System.out.println("\nSuccessfully imported " + imported.size() + " doctors from CSV!");
+        } catch (java.io.IOException e) {
+            System.out.println("Error reading the file: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Import failed due to validation error: " + e.getMessage());
         }
     }
 
