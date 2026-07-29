@@ -20,8 +20,12 @@ public class AdminMenu {
 
     /**
      * Displays the menu options for Clinic Admin and processes choices.
+     * Syncs doctor list from database on entry.
      */
     public static void showMenu() {
+        // Sync doctors from DB into memory (avoids duplicating entries across sessions)
+        syncFromDatabase();
+
         boolean logout = false;
         while (!logout) {
             displayAdminOptions();
@@ -46,6 +50,22 @@ public class AdminMenu {
                 default:
                     System.out.println("Invalid option! Please enter a number between 1 and 5.");
             }
+        }
+    }
+
+    /**
+     * Loads all doctors from DB into memory and calibrates the ID counter.
+     * Clears the in-memory list first to avoid stale duplicates.
+     */
+    private static void syncFromDatabase() {
+        try {
+            ArrayList<Doctor> fromDb = DoctorDAO.loadAllDoctors();
+            doctorList.clear();
+            doctorList.addAll(fromDb);
+            idCounter = DoctorDAO.getNextIdCounter();
+            logger.info("Admin: synced " + doctorList.size() + " doctor(s) from DB. Next ID counter: " + idCounter);
+        } catch (Exception e) {
+            logger.warn("Admin: DB sync skipped (DB may be unavailable): " + e.getMessage());
         }
     }
 
@@ -94,6 +114,8 @@ public class AdminMenu {
             String id = String.format("D%04d", idCounter++);
             Doctor doctor = new Doctor(id, name, spec, exp, shift);
             doctorList.add(doctor);
+            // Persist to database
+            DoctorDAO.insertDoctor(doctor);
         }
         System.out.println("\nAll 3 doctors registered successfully!");
     }
@@ -114,6 +136,7 @@ public class AdminMenu {
 
     /**
      * Imports doctor records from a CSV file using OpenCSV.
+     * Persists each successfully imported doctor to the database.
      */
     private static void importDoctorsFromCSV() {
         String filePath = ScannerHelper.readString("Enter CSV file path: ");
@@ -121,6 +144,10 @@ public class AdminMenu {
             java.util.List<Doctor> imported = FileHandler.readDoctorsWithOpenCSV(filePath, doctorList, idCounter);
             doctorList.addAll(imported);
             idCounter += imported.size();
+            // Persist each newly imported doctor to DB
+            for (Doctor doc : imported) {
+                DoctorDAO.insertDoctor(doc);
+            }
             System.out.println("\nSuccessfully processed CSV file. Imported " + imported.size() + " new doctors!");
         } catch (java.io.IOException e) {
             System.out.println("Error reading the file: " + e.getMessage());

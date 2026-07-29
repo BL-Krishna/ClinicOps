@@ -15,8 +15,12 @@ public class FrontDeskMenu {
 
     /**
      * Displays the menu options for Front Desk Executive and processes choices.
+     * Syncs patient and appointment data from DB on entry.
      */
     public static void showMenu() {
+        // Sync patients and appointments from DB into memory
+        syncFromDatabase();
+
         boolean logout = false;
         while (!logout) {
             displayFrontDeskOptions();
@@ -41,6 +45,29 @@ public class FrontDeskMenu {
                 default:
                     System.out.println("Invalid option! Please enter a number between 1 and 5.");
             }
+        }
+    }
+
+    /**
+     * Syncs patients and appointments from the database into in-memory lists.
+     * Clears existing in-memory data first to avoid duplication.
+     */
+    private static void syncFromDatabase() {
+        try {
+            ArrayList<Patient> fromDbPatients = PatientDAO.loadAllPatients();
+            patientList.clear();
+            patientList.addAll(fromDbPatients);
+            patientIdCounter = PatientDAO.getNextIdCounter();
+
+            ArrayList<Appointment> fromDbAppts = AppointmentDAO.loadAllAppointments(
+                    AdminMenu.getDoctorList(), patientList);
+            appointmentList.clear();
+            appointmentList.addAll(fromDbAppts);
+
+            logger.info("FrontDesk: synced " + patientList.size() + " patient(s) and "
+                    + appointmentList.size() + " appointment(s) from DB.");
+        } catch (Exception e) {
+            logger.warn("FrontDesk: DB sync skipped (DB may be unavailable): " + e.getMessage());
         }
     }
 
@@ -95,6 +122,8 @@ public class FrontDeskMenu {
 
         System.out.println("\nPatient registered successfully! Generated ID: " + id);
         logger.info("Registered Patient: Name: " + name + ", ID: " + id + ", Mobile: " + mobile);
+        // Persist to database
+        PatientDAO.insertPatient(patient);
     }
 
     /**
@@ -177,6 +206,9 @@ public class FrontDeskMenu {
         System.out.println("\nAppointment successfully booked!");
         System.out.println(appt);
         logger.info("Appointment Booked: " + appt);
+        // Persist slot booking and appointment to database
+        DoctorDAO.insertSlot(assignedDoc.getId(), slot);
+        AppointmentDAO.insertAppointment(appt);
     }
 
     /**
