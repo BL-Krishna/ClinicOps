@@ -1,6 +1,11 @@
 package com.townclinic.clinicops;
 
+import java.util.ArrayList;
+
 public class AdminMenu {
+
+    private static final ArrayList<Doctor> doctorList = new ArrayList<>();
+    private static int idCounter = 1;
 
     /**
      * Displays the menu options for Clinic Admin and processes choices.
@@ -8,16 +13,11 @@ public class AdminMenu {
     public static void showMenu() {
         boolean logout = false;
         while (!logout) {
-            System.out.println("\n=== TownClinic Admin Menu ===");
-            System.out.println("1 - Doctor's Data entry");
-            System.out.println("2 - Bulk Data Entry (from .csv file)");
-            System.out.println("3 - View Audit Logs");
-            System.out.println("4 - Logout");
-
+            displayAdminOptions();
             int choice = ScannerHelper.readInt("Select option: ");
             switch (choice) {
                 case 1:
-                    System.out.println("[Placeholder] Future logic: Doctor's Data entry will be implemented here.");
+                    registerDoctors();
                     break;
                 case 2:
                     System.out.println("[Placeholder] Future logic: Bulk Data Entry from .csv will be implemented here.");
@@ -26,12 +26,61 @@ public class AdminMenu {
                     System.out.println("[Placeholder] Future logic: View Audit Logs will be implemented here.");
                     break;
                 case 4:
+                    displayDoctors();
+                    break;
+                case 5:
                     System.out.println("Logging out from Admin Persona... returning to Main Menu.");
                     logout = true;
                     break;
                 default:
-                    System.out.println("Invalid option! Please enter a number between 1 and 4.");
+                    System.out.println("Invalid option! Please enter a number between 1 and 5.");
             }
+        }
+    }
+
+    /**
+     * Displays the Admin Menu options.
+     */
+    private static void displayAdminOptions() {
+        System.out.println("\n=== TownClinic Admin Menu ===");
+        System.out.println("1 - Doctor's Data entry");
+        System.out.println("2 - Bulk Data Entry (from .csv file)");
+        System.out.println("3 - View Audit Logs");
+        System.out.println("4 - View Doctor's List");
+        System.out.println("5 - Logout");
+    }
+
+    /**
+     * Prompt and register details of 3 doctors using the Doctor class and ArrayList.
+     */
+    private static void registerDoctors() {
+        System.out.println("\n--- Register 3 Doctors ---");
+        for (int i = 1; i <= 3; i++) {
+            System.out.println("\nEnter details for Doctor " + i + ":");
+            String name = ScannerHelper.readString("Enter Name: ");
+            String spec = ScannerHelper.readString("Enter Specialization: ");
+            int exp = ScannerHelper.readInt("Enter Experience (in years): ");
+            String shift = ScannerHelper.readString("Enter Shift (Morning/Evening/Both): ");
+
+            // Auto-generate Unique Padded ID
+            String id = String.format("D%04d", idCounter++);
+            Doctor doctor = new Doctor(id, name, spec, exp, shift);
+            doctorList.add(doctor);
+        }
+        System.out.println("\nAll 3 doctors registered successfully!");
+    }
+
+    /**
+     * Displays details of registered doctors using their toString() method.
+     */
+    private static void displayDoctors() {
+        System.out.println("\n--- Registered Doctors List ---");
+        if (doctorList.isEmpty()) {
+            System.out.println("No doctors registered in the system yet.");
+            return;
+        }
+        for (Doctor doc : doctorList) {
+            System.out.println(doc);
         }
     }
 }

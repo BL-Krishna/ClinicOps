@@ -28,4 +28,23 @@ public class ScannerHelper {
             }
         }
     }
+
+    /**
+     * Reads a non-empty string from the console.
+     * Keeps prompting the user if they enter empty text.
+     *
+     * @param prompt The prompt to display.
+     * @return The non-empty trimmed string.
+     */
+    public static String readString(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String input = scanner.nextLine().trim();
+            if (input.isEmpty()) {
+                System.out.println("Input cannot be empty. Please enter a valid string.");
+                continue;
+            }
+            return input;
+        }
+    }
 }
