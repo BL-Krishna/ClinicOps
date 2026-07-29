@@ -88,4 +88,30 @@ public class ScannerHelper {
             System.out.println("Invalid mobile number! Indian mobile numbers must start with 6-9 and contain exactly 10 digits.");
         }
     }
+
+    public static final String[] SLOTS = {
+        "09:00 AM - 09:30 AM", "09:30 AM - 10:00 AM", "10:00 AM - 10:30 AM", "10:30 AM - 11:00 AM",
+        "11:00 AM - 11:30 AM", "11:30 AM - 12:00 PM", "12:00 PM - 12:30 PM", "12:30 PM - 01:00 PM",
+        "04:00 PM - 04:30 PM", "04:30 PM - 05:00 PM", "05:00 PM - 05:30 PM", "05:30 PM - 06:00 PM",
+        "06:00 PM - 06:30 PM", "06:30 PM - 07:00 PM", "07:00 PM - 07:30 PM", "07:30 PM - 08:00 PM"
+    };
+
+    /**
+     * Displays all 16 slots and returns the selected slot time string.
+     *
+     * @return The selected slot time string.
+     */
+    public static String selectSlot() {
+        System.out.println("\n--- Available Slots ---");
+        for (int i = 0; i < SLOTS.length; i++) {
+            System.out.printf("%2d - %s\n", (i + 1), SLOTS[i]);
+        }
+        while (true) {
+            int choice = readInt("Select preferred slot (1-16): ");
+            if (choice >= 1 && choice <= 16) {
+                return SLOTS[choice - 1];
+            }
+            System.out.println("Invalid selection! Please enter a number between 1 and 16.");
+        }
+    }
 }

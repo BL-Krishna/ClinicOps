@@ -7,6 +7,8 @@ public class Doctor {
     private final int experience;
     private final Shift shift;
 
+    private final java.util.List<String> bookedSlots = new java.util.ArrayList<>();
+
     /**
      * Constructor for Doctor.
      */
@@ -36,6 +38,18 @@ public class Doctor {
 
     public Shift getShift() {
         return shift;
+    }
+
+    public boolean isSlotAvailable(String slot) {
+        return !bookedSlots.contains(slot);
+    }
+
+    public void bookSlot(String slot) {
+        bookedSlots.add(slot);
+    }
+
+    public java.util.List<String> getBookedSlots() {
+        return bookedSlots;
     }
 
     @Override

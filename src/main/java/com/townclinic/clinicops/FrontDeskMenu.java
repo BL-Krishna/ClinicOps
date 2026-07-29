@@ -5,6 +5,7 @@ import java.util.ArrayList;
 public class FrontDeskMenu {
 
     private static final ArrayList<Patient> patientList = new ArrayList<>();
+    private static final ArrayList<Appointment> appointmentList = new ArrayList<>();
     private static int patientIdCounter = 1;
 
     /**
@@ -23,14 +24,17 @@ public class FrontDeskMenu {
                     viewPatients();
                     break;
                 case 3:
-                    System.out.println("[Placeholder] Future logic: Book Appointment will be implemented here.");
+                    bookAppointment();
                     break;
                 case 4:
+                    viewAppointments();
+                    break;
+                case 5:
                     System.out.println("Logging out from Front Desk Persona... returning to Main Menu.");
                     logout = true;
                     break;
                 default:
-                    System.out.println("Invalid option! Please enter a number between 1 and 4.");
+                    System.out.println("Invalid option! Please enter a number between 1 and 5.");
             }
         }
     }
@@ -43,7 +47,8 @@ public class FrontDeskMenu {
         System.out.println("1 - Patient Registration");
         System.out.println("2 - View Patients List");
         System.out.println("3 - Book Appointment");
-        System.out.println("4 - Logout");
+        System.out.println("4 - View Appointments List");
+        System.out.println("5 - Logout");
     }
 
     /**
@@ -99,6 +104,69 @@ public class FrontDeskMenu {
         }
         for (Patient p : patientList) {
             System.out.println(p);
+        }
+    }
+
+    /**
+     * Books an appointment for a registered patient based on doctor availability.
+     */
+    private static void bookAppointment() {
+        System.out.println("\n--- Book Appointment ---");
+        String mobile = ScannerHelper.readMobileNumber("Enter Patient Mobile Number: ");
+        Patient patient = findPatientByMobile(mobile);
+        if (patient == null) {
+            System.out.println("Patient not registered! Please register the patient first.");
+            return;
+        }
+
+        String slot = ScannerHelper.selectSlot();
+
+        // Get list of doctors registered
+        ArrayList<Doctor> allDoctors = AdminMenu.getDoctorList();
+        if (allDoctors.isEmpty()) {
+            System.out.println("No doctors are registered in the system yet. Please contact the administrator.");
+            return;
+        }
+
+        // Find doctors available for the selected slot
+        ArrayList<Doctor> availableDoctors = new ArrayList<>();
+        for (Doctor doc : allDoctors) {
+            if (doc.isSlotAvailable(slot)) {
+                availableDoctors.add(doc);
+            }
+        }
+
+        if (availableDoctors.isEmpty()) {
+            System.out.println("No doctors are available for the selected slot (" + slot + ").");
+            return;
+        }
+
+        // Assign a doctor at random
+        java.util.Random rand = new java.util.Random();
+        Doctor assignedDoc = availableDoctors.get(rand.nextInt(availableDoctors.size()));
+
+        // Block the slot for the doctor
+        assignedDoc.bookSlot(slot);
+
+        // Record the appointment
+        Appointment appt = new Appointment(patient, assignedDoc, slot);
+        appointmentList.add(appt);
+
+        System.out.println("\nAppointment successfully booked!");
+        System.out.println(appt);
+    }
+
+    /**
+     * Displays list of all booked appointments.
+     */
+    private static void viewAppointments() {
+        System.out.println("\n--- Booked Appointments List ---");
+        if (appointmentList.isEmpty()) {
+            System.out.println("No appointments booked in the system yet.");
+            return;
+        }
+        for (Appointment appt : appointmentList) {
+            System.out.println(appt);
         }
     }
 
