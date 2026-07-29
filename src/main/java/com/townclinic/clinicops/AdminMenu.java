@@ -1,8 +1,19 @@
 package com.townclinic.clinicops;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class AdminMenu {
+
+    private static final Logger logger = LogManager.getLogger(AdminMenu.class);
 
     private static final ArrayList<Doctor> doctorList = new ArrayList<>();
     private static int idCounter = 1;
@@ -71,9 +82,9 @@ public class AdminMenu {
                     break;
                 }
                 System.out.println("Invalid experience! Please enter a value between 0 and 60 years.");
-                LogManager.getInstance().warn(
+                logger.warn(
                         "Validation failed: Doctor experience value '" + exp
-                        + "' is out of acceptable range (0–60). Re-prompting.");
+                        + "' is out of acceptable range (0-60). Re-prompting.");
             }
 
             // Shift Enum Choice selection
@@ -126,17 +137,27 @@ public class AdminMenu {
     }
 
     /**
-     * Reads and prints the system audit logs.
+     * Reads and prints the system audit logs directly from the log file.
      */
     private static void viewAuditLogs() {
         System.out.println("\n--- System Audit Logs ---");
-        java.util.List<String> logs = LogManager.getInstance().readLogs();
-        if (logs.isEmpty()) {
+        File logFile = new File("log/audit.log");
+        if (!logFile.exists()) {
             System.out.println("No logs recorded yet.");
             return;
         }
-        for (String log : logs) {
-            System.out.println(log);
+        try {
+            List<String> logs = Files.readAllLines(Paths.get("log/audit.log"));
+            if (logs.isEmpty()) {
+                System.out.println("No logs recorded yet.");
+                return;
+            }
+            for (String log : logs) {
+                System.out.println(log);
+            }
+        } catch (IOException e) {
+            System.err.println("Failed to read audit log file: " + e.getMessage());
+            logger.error("Failed to read audit log: " + e.getMessage());
         }
     }
 }

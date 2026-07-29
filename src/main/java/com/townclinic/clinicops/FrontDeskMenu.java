@@ -1,8 +1,13 @@
 package com.townclinic.clinicops;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.util.ArrayList;
 
 public class FrontDeskMenu {
+
+    private static final Logger logger = LogManager.getLogger(FrontDeskMenu.class);
 
     private static final ArrayList<Patient> patientList = new ArrayList<>();
     private static final ArrayList<Appointment> appointmentList = new ArrayList<>();
@@ -63,7 +68,7 @@ public class FrontDeskMenu {
         if (existingPatient != null) {
             System.out.println("\nWelcome back, " + existingPatient.getName() + "!");
             System.out.println("Patient already exists with details: " + existingPatient);
-            LogManager.getInstance().warn("Registration aborted: Patient with mobile " + mobile + " is already registered (ID: " + existingPatient.getId() + ").");
+            logger.warn("Registration aborted: Patient with mobile " + mobile + " is already registered (ID: " + existingPatient.getId() + ").");
             return;
         }
 
@@ -78,9 +83,9 @@ public class FrontDeskMenu {
                 break;
             }
             System.out.println("Invalid age! Please enter a value between 0 and 120.");
-            LogManager.getInstance().warn(
+            logger.warn(
                     "Validation failed: Patient age value '" + age
-                    + "' is out of acceptable range (0–120). Re-prompting.");
+                    + "' is out of acceptable range (0-120). Re-prompting.");
         }
 
         // Auto-generate Unique Patient ID
@@ -89,7 +94,7 @@ public class FrontDeskMenu {
         patientList.add(patient);
 
         System.out.println("\nPatient registered successfully! Generated ID: " + id);
-        LogManager.getInstance().info("Registered Patient: Name: " + name + ", ID: " + id + ", Mobile: " + mobile);
+        logger.info("Registered Patient: Name: " + name + ", ID: " + id + ", Mobile: " + mobile);
     }
 
     /**
@@ -130,7 +135,7 @@ public class FrontDeskMenu {
         Patient patient = findPatientByMobile(mobile);
         if (patient == null) {
             System.out.println("Patient not registered! Please register the patient first.");
-            LogManager.getInstance().warn("Appointment booking failed: Patient mobile " + mobile + " is not registered.");
+            logger.warn("Appointment booking failed: Patient mobile " + mobile + " is not registered.");
             return;
         }
 
@@ -143,7 +148,7 @@ public class FrontDeskMenu {
         ArrayList<Doctor> allDoctors = AdminMenu.getDoctorList();
         if (allDoctors.isEmpty()) {
             System.out.println("No doctors are registered in the system yet. Please contact the administrator.");
-            LogManager.getInstance().error("Appointment booking failed: No doctors are registered in the system.");
+            logger.error("Appointment booking failed: No doctors are registered in the system.");
             return;
         }
 
@@ -156,7 +161,7 @@ public class FrontDeskMenu {
 
         if (assignedDocOpt.isEmpty()) {
             System.out.println("No doctors are available for " + requestedSpec + " in the selected slot (" + slot + ").");
-            LogManager.getInstance().warn("Appointment booking failed: No available doctor found for Specialization: " + requestedSpec + ", Slot: " + slot);
+            logger.warn("Appointment booking failed: No available doctor found for Specialization: " + requestedSpec + ", Slot: " + slot);
             return;
         }
 
@@ -171,7 +176,7 @@ public class FrontDeskMenu {
 
         System.out.println("\nAppointment successfully booked!");
         System.out.println(appt);
-        LogManager.getInstance().info("Appointment Booked: " + appt);
+        logger.info("Appointment Booked: " + appt);
     }
 
     /**

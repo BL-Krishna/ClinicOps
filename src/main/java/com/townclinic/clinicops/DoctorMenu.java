@@ -1,6 +1,11 @@
 package com.townclinic.clinicops;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 public class DoctorMenu {
+
+    private static final Logger logger = LogManager.getLogger(DoctorMenu.class);
 
     /** Maximum number of consecutive login attempts allowed before lockout. */
     private static final int MAX_ATTEMPTS = 3;
@@ -25,15 +30,15 @@ public class DoctorMenu {
 
                 if (remaining > 0) {
                     System.out.println("Warning: " + remaining + " attempt(s) remaining before lockout.");
-                    LogManager.getInstance().warn(
+                    logger.warn(
                             "Doctor login failed: ID '" + id + "' not found. (Attempt "
                             + failedAttempts + "/" + MAX_ATTEMPTS + ")");
                 } else {
                     // Last attempt exhausted — trigger security lockout
-                    LogManager.getInstance().warn(
+                    logger.warn(
                             "Doctor login failed: ID '" + id + "' not found. (Attempt "
                             + failedAttempts + "/" + MAX_ATTEMPTS + ")");
-                    LogManager.getInstance().error(
+                    logger.error(
                             "SECURITY: Doctor login lockout triggered after " + MAX_ATTEMPTS
                             + " consecutive failed attempts.");
                     System.out.println("Too many failed login attempts. Access is temporarily blocked.");
@@ -44,7 +49,7 @@ public class DoctorMenu {
             }
 
             // Successful login
-            LogManager.getInstance().info(
+            logger.info(
                     "Doctor '" + doctor.getName() + "' (ID: " + id + ") logged in successfully.");
 
             boolean logout = false;

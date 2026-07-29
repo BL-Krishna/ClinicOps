@@ -1,8 +1,12 @@
 package com.townclinic.clinicops;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.util.Scanner;
 
 public class ScannerHelper {
+    private static final Logger logger = LogManager.getLogger(ScannerHelper.class);
     private static final Scanner scanner = new Scanner(System.in);
 
     /**
@@ -19,7 +23,7 @@ public class ScannerHelper {
             String input = scanner.nextLine().trim();
             if (input.isEmpty()) {
                 System.out.println("Input cannot be empty. Please enter a number.");
-                LogManager.getInstance().warn(
+                logger.warn(
                         "Input validation failed: empty input received where an integer was expected (prompt: \"" + prompt + "\").");
                 continue;
             }
@@ -27,7 +31,7 @@ public class ScannerHelper {
                 return Integer.parseInt(input);
             } catch (NumberFormatException e) {
                 System.out.println("Invalid input! Please enter a valid integer number.");
-                LogManager.getInstance().warn(
+                logger.warn(
                         "Input validation failed: expected integer, received '" + input + "' (prompt: \"" + prompt + "\").");
             }
         }
@@ -47,7 +51,7 @@ public class ScannerHelper {
             String input = scanner.nextLine().trim();
             if (input.isEmpty()) {
                 System.out.println("Input cannot be empty. Please enter a valid string.");
-                LogManager.getInstance().warn(
+                logger.warn(
                         "Input validation failed: empty string received for prompt \"" + prompt + "\".");
                 continue;
             }
@@ -94,7 +98,7 @@ public class ScannerHelper {
                 return input;
             }
             System.out.println("Invalid mobile number! Indian mobile numbers must start with 6-9 and contain exactly 10 digits.");
-            LogManager.getInstance().warn(
+            logger.warn(
                     "Input validation failed: invalid mobile number format '" + input + "'.");
         }
     }

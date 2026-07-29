@@ -2,6 +2,8 @@ package com.townclinic.clinicops;
 
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvValidationException;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -10,6 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class FileHandler {
+
+    private static final Logger logger = LogManager.getLogger(FileHandler.class);
 
     /**
      * Reads doctor details from a CSV file (UC5 simple implementation).
@@ -191,7 +195,7 @@ public class FileHandler {
                 combinedDoctors.add(newDoctor); // add to prevent duplicate checking in next rows
             }
         } catch (CsvValidationException e) {
-            LogManager.getInstance().error("CSV validation error: " + e.getMessage());
+            logger.error("CSV validation error: " + e.getMessage());
             throw new IOException("CSV validation error on parsing: " + e.getMessage(), e);
         }
 
@@ -200,6 +204,6 @@ public class FileHandler {
 
     private static void logWarning(String message) {
         System.out.println(message);
-        LogManager.getInstance().warn(message);
+        logger.warn(message);
     }
 }
