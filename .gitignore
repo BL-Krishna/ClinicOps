@@ -17,3 +17,6 @@ desktop.ini
 
 # Log files
 *.log
+
+# Maven temporary files
+dependency-reduced-pom.xml

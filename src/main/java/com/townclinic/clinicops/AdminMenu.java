@@ -90,19 +90,17 @@ public class AdminMenu {
     }
 
     /**
-     * Imports doctor records from a CSV file.
+     * Imports doctor records from a CSV file using OpenCSV.
      */
     private static void importDoctorsFromCSV() {
         String filePath = ScannerHelper.readString("Enter CSV file path: ");
         try {
-            java.util.List<Doctor> imported = FileHandler.readDoctorsFromCSV(filePath, idCounter);
+            java.util.List<Doctor> imported = FileHandler.readDoctorsWithOpenCSV(filePath, doctorList, idCounter);
             doctorList.addAll(imported);
             idCounter += imported.size();
-            System.out.println("\nSuccessfully imported " + imported.size() + " doctors from CSV!");
+            System.out.println("\nSuccessfully processed CSV file. Imported " + imported.size() + " new doctors!");
         } catch (java.io.IOException e) {
             System.out.println("Error reading the file: " + e.getMessage());
-        } catch (IllegalArgumentException e) {
-            System.out.println("Import failed due to validation error: " + e.getMessage());
         }
     }
 
