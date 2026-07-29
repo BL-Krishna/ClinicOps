@@ -28,4 +28,46 @@ public class ScannerHelper {
             }
         }
     }
+
+    /**
+     * Reads a non-empty string from the console.
+     * Keeps prompting the user if they enter empty text.
+     *
+     * @param prompt The prompt to display.
+     * @return The non-empty trimmed string.
+     */
+    public static String readString(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String input = scanner.nextLine().trim();
+            if (input.isEmpty()) {
+                System.out.println("Input cannot be empty. Please enter a valid string.");
+                continue;
+            }
+            return input;
+        }
+    }
+
+    /**
+     * Displays a list of choice options of a Java Enum and returns the selected Enum constant.
+     *
+     * @param prompt    The heading/instruction to display.
+     * @param enumClass The Class of the Enum.
+     * @param <T>       The generic Enum type.
+     * @return The selected Enum constant.
+     */
+    public static <T extends Enum<T>> T readEnumChoice(String prompt, Class<T> enumClass) {
+        T[] constants = enumClass.getEnumConstants();
+        while (true) {
+            System.out.println(prompt);
+            for (int i = 0; i < constants.length; i++) {
+                System.out.println((i + 1) + " - " + constants[i]);
+            }
+            int choice = readInt("Select option (1-" + constants.length + "): ");
+            if (choice >= 1 && choice <= constants.length) {
+                return constants[choice - 1];
+            }
+            System.out.println("Invalid selection! Please choose a number between 1 and " + constants.length + ".");
+        }
+    }
 }
