@@ -40,6 +40,12 @@
             <artifactId>mysql-connector-j</artifactId>
             <version>8.4.0</version>
         </dependency>
+        <!-- Hibernate ORM Core (includes Jakarta Persistence 4.0) -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>7.4.5.Final</version>
+        </dependency>
     </dependencies>
 
     <build>

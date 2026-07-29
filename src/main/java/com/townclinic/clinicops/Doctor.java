@@ -1,13 +1,51 @@
 package com.townclinic.clinicops;
 
-public class Doctor {
-    private final String id;
-    private final String name;
-    private final Specialization specialization;
-    private final int experience;
-    private final Shift shift;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Table;
 
-    private final java.util.List<String> bookedSlots = new java.util.ArrayList<>();
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * JPA Entity representing a TownClinic Doctor.
+ */
+@Entity
+@Table(name = "doctors")
+public class Doctor {
+
+    @Id
+    @Column(name = "id", length = 10)
+    private String id;
+
+    @Column(name = "name", length = 100, nullable = false)
+    private String name;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "specialization", length = 50, nullable = false)
+    private Specialization specialization;
+
+    @Column(name = "experience", nullable = false)
+    private int experience;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "shift", length = 20, nullable = false)
+    private Shift shift;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "doctor_slots", joinColumns = @JoinColumn(name = "doctor_id"))
+    @Column(name = "slot", length = 30)
+    private List<String> bookedSlots = new ArrayList<>();
+
+    /** Required by JPA — do not use directly. */
+    protected Doctor() {}
 
     /**
      * Constructor for Doctor.
@@ -48,7 +86,7 @@ public class Doctor {
         bookedSlots.add(slot);
     }
 
-    public java.util.List<String> getBookedSlots() {
+    public List<String> getBookedSlots() {
         return bookedSlots;
     }
 
@@ -58,7 +96,8 @@ public class Doctor {
         }
 
         // Morning slots start with 09:, 10:, 11:, 12:
-        boolean isMorningSlot = slot.startsWith("09:") || slot.startsWith("10:") || slot.startsWith("11:") || slot.startsWith("12:");
+        boolean isMorningSlot = slot.startsWith("09:") || slot.startsWith("10:")
+                || slot.startsWith("11:") || slot.startsWith("12:");
 
         if (this.shift == Shift.MORNING) {
             return isMorningSlot;

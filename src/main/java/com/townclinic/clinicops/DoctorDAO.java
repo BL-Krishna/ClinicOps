@@ -1,170 +1,141 @@
 package com.townclinic.clinicops;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Data Access Object for Doctor persistence.
- * Handles INSERT and SELECT operations against the doctors and doctor_slots tables.
+ * Data Access Object for Doctor persistence using JPA/Hibernate.
+ * Replaces raw JDBC implementation from UC16.
  */
 public class DoctorDAO {
 
     private static final Logger logger = LogManager.getLogger(DoctorDAO.class);
 
     /**
-     * Inserts a Doctor record (and its already-booked slots) into the database.
+     * Persists a new Doctor entity to the database.
+     * Uses merge to avoid duplicate-key exceptions if the doctor already exists.
      *
      * @param doctor The Doctor to persist.
      */
     public static void insertDoctor(Doctor doctor) {
-        String sql = "INSERT IGNORE INTO doctors (id, name, specialization, experience, shift) VALUES (?, ?, ?, ?, ?)";
+        EntityManager em = JPAUtil.getEntityManager();
         try {
-            Connection conn = DBConnection.getInstance().getConnection();
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, doctor.getId());
-                ps.setString(2, doctor.getName());
-                ps.setString(3, doctor.getSpecialization().name());
-                ps.setInt(4, doctor.getExperience());
-                ps.setString(5, doctor.getShift().name());
-                ps.executeUpdate();
-                logger.info("Doctor persisted to DB: " + doctor.getId() + " - " + doctor.getName());
-            }
-            // Persist any slots already booked (e.g. when loading from CSV and re-inserting)
-            for (String slot : doctor.getBookedSlots()) {
-                insertSlot(doctor.getId(), slot);
-            }
-        } catch (SQLException e) {
-            logger.error("Failed to insert doctor '" + doctor.getId() + "': " + e.getMessage());
+            em.getTransaction().begin();
+            em.merge(doctor);
+            em.getTransaction().commit();
+            logger.info("Doctor persisted to DB via JPA: " + doctor.getId() + " - " + doctor.getName());
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            logger.error("Failed to persist doctor '" + doctor.getId() + "': " + e.getMessage());
+        } finally {
+            em.close();
         }
     }
 
     /**
-     * Inserts a booked slot for a given doctor into the doctor_slots table.
+     * Persists a new booked slot for a doctor by merging the full entity.
+     * Hibernate manages the doctor_slots collection table automatically via @ElementCollection.
      *
      * @param doctorId The doctor's ID.
      * @param slot     The slot time string.
      */
     public static void insertSlot(String doctorId, String slot) {
-        String sql = "INSERT INTO doctor_slots (doctor_id, slot) VALUES (?, ?)";
+        EntityManager em = JPAUtil.getEntityManager();
         try {
-            Connection conn = DBConnection.getInstance().getConnection();
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, doctorId);
-                ps.setString(2, slot);
-                ps.executeUpdate();
+            em.getTransaction().begin();
+            Doctor doctor = em.find(Doctor.class, doctorId);
+            if (doctor != null) {
+                doctor.bookSlot(slot);
+                em.merge(doctor);
+                em.getTransaction().commit();
+            } else {
+                em.getTransaction().rollback();
+                logger.warn("insertSlot: Doctor not found in DB for ID: " + doctorId);
             }
-        } catch (SQLException e) {
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
             logger.error("Failed to insert slot '" + slot + "' for doctor '" + doctorId + "': " + e.getMessage());
+        } finally {
+            em.close();
         }
     }
 
     /**
-     * Loads all doctors from the database, including their booked slots.
+     * Loads all Doctor entities from the database using JPQL.
+     * Booked slots are automatically loaded via @ElementCollection(fetch=EAGER).
      *
-     * @return ArrayList of Doctor objects populated from DB.
+     * @return ArrayList of Doctor objects.
      */
     public static ArrayList<Doctor> loadAllDoctors() {
-        ArrayList<Doctor> doctors = new ArrayList<>();
-        String sql = "SELECT id, name, specialization, experience, shift FROM doctors ORDER BY id";
+        EntityManager em = JPAUtil.getEntityManager();
         try {
-            Connection conn = DBConnection.getInstance().getConnection();
-            try (PreparedStatement ps = conn.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    String id   = rs.getString("id");
-                    String name = rs.getString("name");
-                    String specStr  = rs.getString("specialization");
-                    int    exp  = rs.getInt("experience");
-                    String shiftStr = rs.getString("shift");
-
-                    Specialization spec  = Specialization.valueOf(specStr);
-                    Shift          shift = Shift.valueOf(shiftStr);
-
-                    Doctor doctor = new Doctor(id, name, spec, exp, shift);
-
-                    // Load booked slots for this doctor
-                    List<String> slots = loadSlotsForDoctor(conn, id);
-                    for (String slot : slots) {
-                        doctor.bookSlot(slot);
-                    }
-                    doctors.add(doctor);
-                }
-            }
-            logger.info("Loaded " + doctors.size() + " doctor(s) from database.");
-        } catch (SQLException e) {
+            TypedQuery<Doctor> query = em.createQuery(
+                    "SELECT d FROM Doctor d ORDER BY d.id", Doctor.class);
+            List<Doctor> result = query.getResultList();
+            logger.info("Loaded " + result.size() + " doctor(s) from database via JPA.");
+            return new ArrayList<>(result);
+        } catch (Exception e) {
             logger.error("Failed to load doctors from DB: " + e.getMessage());
+            return new ArrayList<>();
+        } finally {
+            em.close();
         }
-        return doctors;
     }
 
     /**
-     * Loads all booked slots for a given doctor from the doctor_slots table.
-     */
-    private static List<String> loadSlotsForDoctor(Connection conn, String doctorId) throws SQLException {
-        List<String> slots = new ArrayList<>();
-        String sql = "SELECT slot FROM doctor_slots WHERE doctor_id = ?";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, doctorId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    slots.add(rs.getString("slot"));
-                }
-            }
-        }
-        return slots;
-    }
-
-    /**
-     * Checks if a doctor with the same name, specialization, and experience already exists in DB.
+     * Checks if a doctor with the same name, specialization, and experience already exists.
      *
      * @return true if duplicate found, false otherwise.
      */
     public static boolean isDuplicateDoctor(String name, Specialization spec, int exp) {
-        String sql = "SELECT COUNT(*) FROM doctors WHERE name = ? AND specialization = ? AND experience = ?";
+        EntityManager em = JPAUtil.getEntityManager();
         try {
-            Connection conn = DBConnection.getInstance().getConnection();
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, name);
-                ps.setString(2, spec.name());
-                ps.setInt(3, exp);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return rs.getInt(1) > 0;
-                    }
-                }
-            }
-        } catch (SQLException e) {
+            Long count = em.createQuery(
+                            "SELECT COUNT(d) FROM Doctor d WHERE d.name = :name " +
+                            "AND d.specialization = :spec AND d.experience = :exp", Long.class)
+                    .setParameter("name", name)
+                    .setParameter("spec", spec)
+                    .setParameter("exp", exp)
+                    .getSingleResult();
+            return count > 0;
+        } catch (Exception e) {
             logger.error("Failed to check doctor duplicate: " + e.getMessage());
+            return false;
+        } finally {
+            em.close();
         }
-        return false;
     }
 
     /**
-     * Returns the highest numeric suffix of all doctor IDs in the DB,
-     * so the in-memory ID counter can be initialized correctly on startup.
+     * Returns the next available doctor ID counter from the database.
+     * Parses the numeric suffix from the highest existing ID (e.g. D0003 → 4).
      *
-     * @return next available integer counter (e.g. 4 if D0003 is the last ID).
+     * @return next integer counter.
      */
     public static int getNextIdCounter() {
-        String sql = "SELECT MAX(CAST(SUBSTRING(id, 2) AS UNSIGNED)) FROM doctors";
+        EntityManager em = JPAUtil.getEntityManager();
         try {
-            Connection conn = DBConnection.getInstance().getConnection();
-            try (PreparedStatement ps = conn.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery()) {
-                if (rs.next() && rs.getObject(1) != null) {
-                    return rs.getInt(1) + 1;
-                }
+            // Fetch all IDs and compute the max numerically in Java to avoid DB-specific SQL
+            List<String> ids = em.createQuery(
+                    "SELECT d.id FROM Doctor d", String.class).getResultList();
+            int max = 0;
+            for (String id : ids) {
+                try {
+                    int num = Integer.parseInt(id.substring(1));
+                    if (num > max) max = num;
+                } catch (NumberFormatException ignored) {}
             }
-        } catch (SQLException e) {
+            return max + 1;
+        } catch (Exception e) {
             logger.error("Failed to determine next doctor ID counter: " + e.getMessage());
+            return 1;
+        } finally {
+            em.close();
         }
-        return 1;
     }
 }

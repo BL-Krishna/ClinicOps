@@ -37,6 +37,7 @@ public class ClinicApp {
                     break;
                 case ROLE_EXIT:
                     System.out.println("\nThank you for using TownClinic ClinicOps. Goodbye!");
+                    JPAUtil.close();
                     exitSystem = true;
                     break;
                 default:

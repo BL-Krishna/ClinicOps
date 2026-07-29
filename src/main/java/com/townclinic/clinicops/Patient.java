@@ -1,11 +1,35 @@
 package com.townclinic.clinicops;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+/**
+ * JPA Entity representing a TownClinic Patient.
+ */
+@Entity
+@Table(name = "patients")
 public class Patient {
-    private final String id;
-    private final String name;
-    private final String gender;
-    private final int age;
-    private final String mobileNumber;
+
+    @Id
+    @Column(name = "id", length = 10)
+    private String id;
+
+    @Column(name = "name", length = 100, nullable = false)
+    private String name;
+
+    @Column(name = "gender", length = 20, nullable = false)
+    private String gender;
+
+    @Column(name = "age", nullable = false)
+    private int age;
+
+    @Column(name = "mobile", length = 15, nullable = false, unique = true)
+    private String mobileNumber;
+
+    /** Required by JPA — do not use directly. */
+    protected Patient() {}
 
     /**
      * Constructor for Patient.
