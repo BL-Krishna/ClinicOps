@@ -51,10 +51,19 @@ public class FrontDeskMenu {
      */
     private static void registerPatient() {
         System.out.println("\n--- Patient Registration ---");
+        String mobile = ScannerHelper.readMobileNumber("Enter Mobile Number: ");
+
+        // Check if patient already registered
+        Patient existingPatient = findPatientByMobile(mobile);
+        if (existingPatient != null) {
+            System.out.println("\nWelcome back, " + existingPatient.getName() + "!");
+            System.out.println("Patient already exists with details: " + existingPatient);
+            return;
+        }
+
         String name = ScannerHelper.readString("Enter Patient Name: ");
         String gender = ScannerHelper.readString("Enter Gender: ");
         int age = ScannerHelper.readInt("Enter Age: ");
-        String mobile = ScannerHelper.readMobileNumber("Enter Mobile Number: ");
 
         // Auto-generate Unique Patient ID
         String id = String.format("P%04d", patientIdCounter++);
@@ -62,6 +71,21 @@ public class FrontDeskMenu {
         patientList.add(patient);
 
         System.out.println("\nPatient registered successfully! Generated ID: " + id);
+    }
+
+    /**
+     * Helper method to search patient by mobile number.
+     *
+     * @param mobile Mobile number to search.
+     * @return The patient if found, null otherwise.
+     */
+    private static Patient findPatientByMobile(String mobile) {
+        for (Patient p : patientList) {
+            if (p.getMobileNumber().equals(mobile)) {
+                return p;
+            }
+        }
+        return null;
     }
 
     /**
