@@ -70,4 +70,22 @@ public class ScannerHelper {
             System.out.println("Invalid selection! Please choose a number between 1 and " + constants.length + ".");
         }
     }
+
+    /**
+     * Reads a valid Indian mobile number from the console.
+     * Starts with 6-9 and contains exactly 10 digits.
+     *
+     * @param prompt The prompt to display.
+     * @return The validated mobile number.
+     */
+    public static String readMobileNumber(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String input = scanner.nextLine().trim();
+            if (input.matches("^[6-9]\\d{9}$")) {
+                return input;
+            }
+            System.out.println("Invalid mobile number! Indian mobile numbers must start with 6-9 and contain exactly 10 digits.");
+        }
+    }
 }
