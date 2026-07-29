@@ -52,6 +52,22 @@ public class Doctor {
         return bookedSlots;
     }
 
+    public boolean isSlotInShift(String slot) {
+        if (this.shift == Shift.BOTH) {
+            return true;
+        }
+
+        // Morning slots start with 09:, 10:, 11:, 12:
+        boolean isMorningSlot = slot.startsWith("09:") || slot.startsWith("10:") || slot.startsWith("11:") || slot.startsWith("12:");
+
+        if (this.shift == Shift.MORNING) {
+            return isMorningSlot;
+        } else if (this.shift == Shift.EVENING) {
+            return !isMorningSlot;
+        }
+        return false;
+    }
+
     @Override
     public String toString() {
         return String.format("ID: %s | Name: %s | Specialization: %s | Experience: %d years | Shift: %s",

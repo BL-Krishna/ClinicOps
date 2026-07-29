@@ -131,9 +131,10 @@ public class FrontDeskMenu {
             return;
         }
 
-        // Use Stream API to find the first doctor matching specialization and availability
+        // Use Stream API to find the first doctor matching specialization, shift compatibility, and availability
         java.util.Optional<Doctor> assignedDocOpt = allDoctors.stream()
                 .filter(doc -> doc.getSpecialization() == requestedSpec)
+                .filter(doc -> doc.isSlotInShift(slot))
                 .filter(doc -> doc.isSlotAvailable(slot))
                 .findFirst();
 
