@@ -108,7 +108,7 @@ public class FrontDeskMenu {
     }
 
     /**
-     * Books an appointment for a registered patient based on doctor availability.
+     * Books an appointment for a registered patient based on specialization and slot availability.
      */
     private static void bookAppointment() {
         System.out.println("\n--- Book Appointment ---");
@@ -119,6 +119,9 @@ public class FrontDeskMenu {
             return;
         }
 
+        // Prompt for specialization
+        Specialization requestedSpec = ScannerHelper.readEnumChoice("Select Specialization Looking For:", Specialization.class);
+
         String slot = ScannerHelper.selectSlot();
 
         // Get list of doctors registered
@@ -128,22 +131,18 @@ public class FrontDeskMenu {
             return;
         }
 
-        // Find doctors available for the selected slot
-        ArrayList<Doctor> availableDoctors = new ArrayList<>();
-        for (Doctor doc : allDoctors) {
-            if (doc.isSlotAvailable(slot)) {
-                availableDoctors.add(doc);
-            }
-        }
+        // Use Stream API to find the first doctor matching specialization and availability
+        java.util.Optional<Doctor> assignedDocOpt = allDoctors.stream()
+                .filter(doc -> doc.getSpecialization() == requestedSpec)
+                .filter(doc -> doc.isSlotAvailable(slot))
+                .findFirst();
 
-        if (availableDoctors.isEmpty()) {
-            System.out.println("No doctors are available for the selected slot (" + slot + ").");
+        if (assignedDocOpt.isEmpty()) {
+            System.out.println("No doctors are available for " + requestedSpec + " in the selected slot (" + slot + ").");
             return;
         }
 
-        // Assign a doctor at random
-        java.util.Random rand = new java.util.Random();
-        Doctor assignedDoc = availableDoctors.get(rand.nextInt(availableDoctors.size()));
+        Doctor assignedDoc = assignedDocOpt.get();
 
         // Block the slot for the doctor
         assignedDoc.bookSlot(slot);
