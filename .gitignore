@@ -1,0 +1,19 @@
+# Target build folder
+target/
+
+# IDE settings
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Log files
+*.log
