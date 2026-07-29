@@ -118,7 +118,7 @@ public class FileHandler {
                 }
 
                 if (data.length < 4) {
-                    System.out.println("Line " + lineNumber + ": Skipped due to invalid column count (expected 4 fields).");
+                    logWarning("Line " + lineNumber + ": Skipped due to invalid column count (expected 4 fields).");
                     continue;
                 }
 
@@ -128,7 +128,7 @@ public class FileHandler {
                 String shiftStr = data[3].trim();
 
                 if (name.isEmpty() || specStr.isEmpty() || expStr.isEmpty() || shiftStr.isEmpty()) {
-                    System.out.println("Line " + lineNumber + ": Skipped due to empty fields.");
+                    logWarning("Line " + lineNumber + ": Skipped due to empty fields.");
                     continue;
                 }
 
@@ -141,7 +141,7 @@ public class FileHandler {
                     }
                 }
                 if (spec == null) {
-                    System.out.println("Line " + lineNumber + ": Skipped due to misspelling of specialization '" + specStr + "'.");
+                    logWarning("Line " + lineNumber + ": Skipped due to misspelling of specialization '" + specStr + "'.");
                     continue;
                 }
 
@@ -150,7 +150,7 @@ public class FileHandler {
                 try {
                     exp = Integer.parseInt(expStr);
                 } catch (NumberFormatException e) {
-                    System.out.println("Line " + lineNumber + ": Skipped due to non-integer experience '" + expStr + "'.");
+                    logWarning("Line " + lineNumber + ": Skipped due to non-integer experience '" + expStr + "'.");
                     continue;
                 }
 
@@ -164,7 +164,7 @@ public class FileHandler {
                     }
                 }
                 if (shift == null) {
-                    System.out.println("Line " + lineNumber + ": Skipped due to misspelling of shift '" + shiftStr + "'.");
+                    logWarning("Line " + lineNumber + ": Skipped due to misspelling of shift '" + shiftStr + "'.");
                     continue;
                 }
 
@@ -180,7 +180,7 @@ public class FileHandler {
                 }
 
                 if (isDuplicate) {
-                    System.out.println("Line " + lineNumber + ": Skipped duplicate record for doctor '" + name + "' (Specialization: " + spec + ", Experience: " + exp + " years).");
+                    logWarning("Line " + lineNumber + ": Skipped duplicate record for doctor '" + name + "' (Specialization: " + spec + ", Experience: " + exp + " years).");
                     continue;
                 }
 
@@ -191,9 +191,15 @@ public class FileHandler {
                 combinedDoctors.add(newDoctor); // add to prevent duplicate checking in next rows
             }
         } catch (CsvValidationException e) {
+            LogManager.getInstance().error("CSV validation error: " + e.getMessage());
             throw new IOException("CSV validation error on parsing: " + e.getMessage(), e);
         }
 
         return importedDoctors;
+    }
+
+    private static void logWarning(String message) {
+        System.out.println(message);
+        LogManager.getInstance().warn(message);
     }
 }

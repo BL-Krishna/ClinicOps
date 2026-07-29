@@ -23,7 +23,7 @@ public class AdminMenu {
                     importDoctorsFromCSV();
                     break;
                 case 3:
-                    System.out.println("[Placeholder] Future logic: View Audit Logs will be implemented here.");
+                    viewAuditLogs();
                     break;
                 case 4:
                     displayDoctors();
@@ -111,5 +111,20 @@ public class AdminMenu {
      */
     public static ArrayList<Doctor> getDoctorList() {
         return doctorList;
+    }
+
+    /**
+     * Reads and prints the system audit logs.
+     */
+    private static void viewAuditLogs() {
+        System.out.println("\n--- System Audit Logs ---");
+        java.util.List<String> logs = LogManager.getInstance().readLogs();
+        if (logs.isEmpty()) {
+            System.out.println("No logs recorded yet.");
+            return;
+        }
+        for (String log : logs) {
+            System.out.println(log);
+        }
     }
 }
