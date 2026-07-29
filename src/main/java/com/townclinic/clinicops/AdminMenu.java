@@ -52,18 +52,30 @@ public class AdminMenu {
 
     /**
      * Prompt and register details of 3 doctors using the Doctor class, ArrayList, and Enums.
+     * Validates that experience is between 0 and 60 years.
      */
     private static void registerDoctors() {
         System.out.println("\n--- Register 3 Doctors ---");
         for (int i = 1; i <= 3; i++) {
             System.out.println("\nEnter details for Doctor " + i + ":");
             String name = ScannerHelper.readString("Enter Name: ");
-            
+
             // Specialization Enum Choice selection
             Specialization spec = ScannerHelper.readEnumChoice("Select Specialization:", Specialization.class);
-            
-            int exp = ScannerHelper.readInt("Enter Experience (in years): ");
-            
+
+            // Experience with boundary validation (0–60 years)
+            int exp;
+            while (true) {
+                exp = ScannerHelper.readInt("Enter Experience (in years): ");
+                if (exp >= 0 && exp <= 60) {
+                    break;
+                }
+                System.out.println("Invalid experience! Please enter a value between 0 and 60 years.");
+                LogManager.getInstance().warn(
+                        "Validation failed: Doctor experience value '" + exp
+                        + "' is out of acceptable range (0–60). Re-prompting.");
+            }
+
             // Shift Enum Choice selection
             Shift shift = ScannerHelper.readEnumChoice("Select Availability Shift:", Shift.class);
 

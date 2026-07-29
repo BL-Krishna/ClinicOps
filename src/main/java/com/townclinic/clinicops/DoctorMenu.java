@@ -2,40 +2,71 @@ package com.townclinic.clinicops;
 
 public class DoctorMenu {
 
+    /** Maximum number of consecutive login attempts allowed before lockout. */
+    private static final int MAX_ATTEMPTS = 3;
+
     /**
-     * Entry point for Doctor persona. Verifies Doctor ID and displays their options.
+     * Entry point for Doctor persona.
+     * Verifies Doctor ID with lockout after MAX_ATTEMPTS consecutive failures.
      */
     public static void showMenu() {
         System.out.println("\n--- Doctor Persona Verification ---");
-        String id = ScannerHelper.readString("Enter Doctor ID: ").trim();
 
-        Doctor doctor = findDoctorById(id);
-        if (doctor == null) {
-            System.out.println("Doctor not found! Access denied.");
-            LogManager.getInstance().warn("Doctor login failed: ID '" + id + "' not found.");
-            return;
-        }
+        int failedAttempts = 0;
 
-        LogManager.getInstance().info("Doctor '" + doctor.getName() + "' (ID: " + id + ") logged in successfully.");
+        while (failedAttempts < MAX_ATTEMPTS) {
+            String id = ScannerHelper.readString("Enter Doctor ID: ").trim();
 
-        boolean logout = false;
-        while (!logout) {
-            System.out.println("\n=== TownClinic Doctor Menu ===");
-            System.out.println("1 - View My Profile");
-            System.out.println("2 - Logout");
+            Doctor doctor = findDoctorById(id);
+            if (doctor == null) {
+                failedAttempts++;
+                int remaining = MAX_ATTEMPTS - failedAttempts;
+                System.out.println("Doctor not found! Access denied.");
 
-            int choice = ScannerHelper.readInt("Select option: ");
-            switch (choice) {
-                case 1:
-                    viewProfile(doctor);
-                    break;
-                case 2:
-                    System.out.println("Logging out from Doctor Persona... returning to Main Menu.");
-                    logout = true;
-                    break;
-                default:
-                    System.out.println("Invalid option! Please enter a number between 1 and 2.");
+                if (remaining > 0) {
+                    System.out.println("Warning: " + remaining + " attempt(s) remaining before lockout.");
+                    LogManager.getInstance().warn(
+                            "Doctor login failed: ID '" + id + "' not found. (Attempt "
+                            + failedAttempts + "/" + MAX_ATTEMPTS + ")");
+                } else {
+                    // Last attempt exhausted — trigger security lockout
+                    LogManager.getInstance().warn(
+                            "Doctor login failed: ID '" + id + "' not found. (Attempt "
+                            + failedAttempts + "/" + MAX_ATTEMPTS + ")");
+                    LogManager.getInstance().error(
+                            "SECURITY: Doctor login lockout triggered after " + MAX_ATTEMPTS
+                            + " consecutive failed attempts.");
+                    System.out.println("Too many failed login attempts. Access is temporarily blocked.");
+                    System.out.println("Returning to Main Menu.");
+                    return;
+                }
+                continue;
             }
+
+            // Successful login
+            LogManager.getInstance().info(
+                    "Doctor '" + doctor.getName() + "' (ID: " + id + ") logged in successfully.");
+
+            boolean logout = false;
+            while (!logout) {
+                System.out.println("\n=== TownClinic Doctor Menu ===");
+                System.out.println("1 - View My Profile");
+                System.out.println("2 - Logout");
+
+                int choice = ScannerHelper.readInt("Select option: ");
+                switch (choice) {
+                    case 1:
+                        viewProfile(doctor);
+                        break;
+                    case 2:
+                        System.out.println("Logging out from Doctor Persona... returning to Main Menu.");
+                        logout = true;
+                        break;
+                    default:
+                        System.out.println("Invalid option! Please enter a number between 1 and 2.");
+                }
+            }
+            return; // Exit after successful session
         }
     }
 
@@ -61,7 +92,7 @@ public class DoctorMenu {
         System.out.println("Specialization  : " + doc.getSpecialization());
         System.out.println("Experience      : " + doc.getExperience() + " years");
         System.out.println("Shift Available : " + doc.getShift());
-        
+
         System.out.print("Booked Slots    : ");
         if (doc.getBookedSlots().isEmpty()) {
             System.out.println("No slots booked yet.");

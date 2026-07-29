@@ -8,7 +8,7 @@ public class ScannerHelper {
     /**
      * Reads an integer from the console, displaying a prompt.
      * Prevents crashing if the user enters a non-integer string.
-     * Clears trailing newline buffer.
+     * Logs a WARNING for every invalid input attempt.
      *
      * @param prompt The prompt to display to the user.
      * @return The entered integer.
@@ -19,12 +19,16 @@ public class ScannerHelper {
             String input = scanner.nextLine().trim();
             if (input.isEmpty()) {
                 System.out.println("Input cannot be empty. Please enter a number.");
+                LogManager.getInstance().warn(
+                        "Input validation failed: empty input received where an integer was expected (prompt: \"" + prompt + "\").");
                 continue;
             }
             try {
                 return Integer.parseInt(input);
             } catch (NumberFormatException e) {
                 System.out.println("Invalid input! Please enter a valid integer number.");
+                LogManager.getInstance().warn(
+                        "Input validation failed: expected integer, received '" + input + "' (prompt: \"" + prompt + "\").");
             }
         }
     }
@@ -32,6 +36,7 @@ public class ScannerHelper {
     /**
      * Reads a non-empty string from the console.
      * Keeps prompting the user if they enter empty text.
+     * Logs a WARNING for every empty-string attempt.
      *
      * @param prompt The prompt to display.
      * @return The non-empty trimmed string.
@@ -42,6 +47,8 @@ public class ScannerHelper {
             String input = scanner.nextLine().trim();
             if (input.isEmpty()) {
                 System.out.println("Input cannot be empty. Please enter a valid string.");
+                LogManager.getInstance().warn(
+                        "Input validation failed: empty string received for prompt \"" + prompt + "\".");
                 continue;
             }
             return input;
@@ -74,6 +81,7 @@ public class ScannerHelper {
     /**
      * Reads a valid Indian mobile number from the console.
      * Starts with 6-9 and contains exactly 10 digits.
+     * Logs a WARNING for every invalid format attempt.
      *
      * @param prompt The prompt to display.
      * @return The validated mobile number.
@@ -86,6 +94,8 @@ public class ScannerHelper {
                 return input;
             }
             System.out.println("Invalid mobile number! Indian mobile numbers must start with 6-9 and contain exactly 10 digits.");
+            LogManager.getInstance().warn(
+                    "Input validation failed: invalid mobile number format '" + input + "'.");
         }
     }
 

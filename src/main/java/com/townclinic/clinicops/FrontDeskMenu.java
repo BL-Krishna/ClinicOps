@@ -69,7 +69,19 @@ public class FrontDeskMenu {
 
         String name = ScannerHelper.readString("Enter Patient Name: ");
         String gender = ScannerHelper.readString("Enter Gender: ");
-        int age = ScannerHelper.readInt("Enter Age: ");
+
+        // Age with boundary validation (0–120 years)
+        int age;
+        while (true) {
+            age = ScannerHelper.readInt("Enter Age: ");
+            if (age >= 0 && age <= 120) {
+                break;
+            }
+            System.out.println("Invalid age! Please enter a value between 0 and 120.");
+            LogManager.getInstance().warn(
+                    "Validation failed: Patient age value '" + age
+                    + "' is out of acceptable range (0–120). Re-prompting.");
+        }
 
         // Auto-generate Unique Patient ID
         String id = String.format("P%04d", patientIdCounter++);
